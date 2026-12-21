@@ -21,6 +21,11 @@ for arg in "$@"; do
   fi
 done
 
+if [[ -z "${NEXT_PUBLIC_CONTRACT_ID:-}" ]]; then
+  echo "error: NEXT_PUBLIC_CONTRACT_ID must be set before generating contract bindings" >&2
+  exit 1
+fi
+
 out="src/lib/generated/dao-bindings.ts"
 tmp_dir="$(mktemp -d)"
 tmp="$tmp_dir/dao-bindings"
@@ -47,6 +52,9 @@ if [[ "$check" == true ]]; then
   fi
   echo "$out is up to date with ourdao-contracts @ ${ref}"
 else
+  if [[ -f "$out" ]] && ! cmp -s "$out" "$generated"; then
+    echo "warning: $out changed; existing contents will be replaced. Review the diff for overwritten local edits." >&2
+  fi
   cp "$generated" "$out"
   echo "wrote $out"
 fi
