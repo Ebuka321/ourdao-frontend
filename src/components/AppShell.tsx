@@ -29,9 +29,9 @@ import NotificationCenter from '@/components/NotificationCenter'
 import { OrbitMark } from '@/components/OrbitMark'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { useUserData, useDAOStats, useContractVersion } from '@/hooks/useDAO'
+import { useUserData, useDAOStats } from '@/hooks/useDAO'
 import { useStreamStatus } from '@/hooks/useLiveEvents'
-import { buildLabel, pinnedContractVersion } from '@/lib/build-info'
+import { buildLabel } from '@/lib/build-info'
 import { isBackendConfigured } from '@/lib/backend'
 import { contractIdStatus } from '@/lib/stellar'
 import { useRpcConnectivity } from '@/lib/rpc-connectivity'
@@ -157,42 +157,6 @@ interface AppShellProps {
   children: ReactNode
 }
 
-/**
- * Dismissible warning shown when the deployed contract's version (read via
- * `get_version()`) does not match the version pinned in
- * `contract/interface.json` (#645). When they match, nothing is shown.
- * The deployed version is always shown in the build label regardless.
- */
-function ContractVersionBanner() {
-  const { version, isLoading } = useContractVersion()
-  const [dismissed, setDismissed] = useState(false)
-  const pinned = pinnedContractVersion()
-
-  if (isLoading || dismissed || !version || !pinned || version === pinned) return null
-
-  return (
-    <div
-      data-testid="contract-version-mismatch-banner"
-      className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 sm:px-6 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300"
-    >
-      <TriangleAlert className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
-      <span>
-        Contract version mismatch: the deployment reports{' '}
-        <strong className="font-mono">{version}</strong> but the frontend was built against{' '}
-        <strong className="font-mono">{pinned}</strong>. Some features may not work as expected.
-      </span>
-      <button
-        type="button"
-        onClick={() => setDismissed(true)}
-        className="ml-auto shrink-0 text-amber-600 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-200"
-        aria-label="Dismiss version mismatch warning"
-      >
-        ✕
-      </button>
-    </div>
-  )
-}
-
 function RpcOutageBanner() {
   const { rpcStatus } = useRpcConnectivity()
   if (rpcStatus !== 'outage') return null
@@ -250,7 +214,7 @@ export function AppShell({ children }: AppShellProps) {
         {/* The skip link is rendered once, globally, by Providers (SkipLink). */}
         {/* Top bar */}
         <header className="border-border bg-card/80 sticky top-0 z-40 border-b backdrop-blur">
-          <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
+          <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:flex-nowrap sm:px-6 sm:py-0">
             <SheetTrigger asChild>
               <button
                 type="button"
@@ -261,7 +225,7 @@ export function AppShell({ children }: AppShellProps) {
               </button>
             </SheetTrigger>
             <BrandMark />
-            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-1 sm:flex-nowrap sm:gap-3">
               <LiveConnectionStatus />
               <NetworkBadge />
               <ThemeToggle />
